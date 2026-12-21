@@ -129,7 +129,9 @@ Das Popup öffnet sich an der Maus.
   Zwischenablage, sodass Word, Outlook und Teams formatiert einfügen. Text ohne solche Struktur läuft unverändert
   als Klartext. Im Popup erscheint das Ergebnis dabei gerendert (`Views/MarkdownView`: Markdig-Syntaxbaum → WPF-`FlowDocument`
   mit Überschriften, Listen, Fett/Kursiv, Tabellen, Zitaten, Code und Links; Farben aus dem Theme, markierbar,
-  Links nur http/https/mailto). Kopieren und Ersetzen nehmen weiter den Markdown-Text. Demo: `--demo richresult`.
+  Links nur http/https/mailto). Zwei Symbole über dem Ergebnis (Auge / `{ }`) schalten zwischen gerenderter Ansicht und Markdown-Text um; die Wahl gilt für die
+  nächsten Popups dieses Laufs. Kopieren und Ersetzen nehmen immer den Markdown-Text. Das Popup hat einen Taskleisteneintrag.
+  Demo: `--demo richresult`.
 - **Abstürze:** Unbehandelte Fehler beenden die App nicht mehr (`DispatcherUnhandledException`, Eintrag `unhandled`
   mit Fehlertyp und HResult in `log.txt`). Schlägt **Ersetzen** an der Zwischenablage fehl, bleibt das Popup mit einer
   Meldung offen.

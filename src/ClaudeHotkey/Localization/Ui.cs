@@ -15,6 +15,8 @@ public static class Ui
     public static string CloseEsc => T("Schließen (Esc)", "Close (Esc)");
     public static string Settings => T("Einstellungen", "Settings");
     public static string Run => T("Ausführen", "Run");
+    public static string ViewRendered => T("Formatierte Ansicht", "Rendered view");
+    public static string ViewSource => T("Markdown-Text", "Markdown text");
     public static string InputTip => T("Anweisung an Claude, Enter führt aus", "Instruction for Claude, Enter runs it");
     public static string EscCancels => T("  Esc bricht ab", "  Esc cancels");
     public static string Retry => T("Erneut versuchen", "Try again");

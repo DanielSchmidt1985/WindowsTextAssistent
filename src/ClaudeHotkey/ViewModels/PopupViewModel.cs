@@ -83,6 +83,8 @@ public sealed class PopupViewModel : ObservableObject
         RetryCommand = new RelayCommand(() => { if (_lastAttempt is { } attempt) _ = attempt(); }, () => CanRetry);
         ToggleDetailsCommand = new RelayCommand(() => ShowDetails = !ShowDetails);
         RefineCommand = new RelayCommand(() => { if (CanRefine) _ = RefineAsync(RefineText.Trim()); }, () => CanRefine);
+        ShowRenderedCommand = new RelayCommand(() => ShowSource = false);
+        ShowSourceCommand = new RelayCommand(() => ShowSource = true);
         PreviousVersionCommand = new RelayCommand(() => ShowVersion(_versionIndex - 1), () => HasResult && _versionIndex > 0);
         NextVersionCommand = new RelayCommand(() => ShowVersion(_versionIndex + 1), () => HasResult && _versionIndex < _versions.Count - 1);
         SelectVersionCommand = new RelayCommand(p => { if (p is StepItem step) ShowVersion(step.Index); }, _ => HasResult);
@@ -150,6 +152,7 @@ public sealed class PopupViewModel : ObservableObject
             OnPropertyChanged(nameof(IsRunning));
             OnPropertyChanged(nameof(IsAskingInput));
             OnPropertyChanged(nameof(HasResult));
+            OnPropertyChanged(nameof(CanToggleView));
             OnPropertyChanged(nameof(ShowRenderedResult));
             OnPropertyChanged(nameof(ShowPlainResult));
             OnPropertyChanged(nameof(HasFeedback));
@@ -168,10 +171,29 @@ public sealed class PopupViewModel : ObservableObject
     public bool IsAskingInput => State == PopupState.AskingInput;
     public bool HasResult => State == PopupState.Result;
 
-    /// <summary>The result is Markdown (the source was formatted text): shown rendered, not as plain text.</summary>
-    public bool ShowRenderedResult => HasResult && _markdown;
+    /// <summary>The result is Markdown (the source was formatted text): it can be shown rendered or as source text.</summary>
+    public bool CanToggleView => HasResult && _markdown;
 
-    public bool ShowPlainResult => HasResult && !_markdown;
+    private static bool _lastShowSource; // the choice stays for the next popups of this run
+    private bool _showSource = _lastShowSource;
+
+    /// <summary>Shows the Markdown text instead of the rendered result.</summary>
+    public bool ShowSource
+    {
+        get => _showSource;
+        set
+        {
+            if (!Set(ref _showSource, value))
+                return;
+            _lastShowSource = value;
+            OnPropertyChanged(nameof(ShowRenderedResult));
+            OnPropertyChanged(nameof(ShowPlainResult));
+        }
+    }
+
+    public bool ShowRenderedResult => HasResult && _markdown && !ShowSource;
+
+    public bool ShowPlainResult => HasResult && (!_markdown || ShowSource);
     public bool HasError => State == PopupState.Error;
     public bool CanRunActions => HasSource && !IsRunning;
 
@@ -282,6 +304,8 @@ public sealed class PopupViewModel : ObservableObject
         set => Set(ref _showDetails, value);
     }
 
+    public ICommand ShowRenderedCommand { get; }
+    public ICommand ShowSourceCommand { get; }
     public ICommand RunActionCommand { get; }
     public ICommand SubmitInputCommand { get; }
     public ICommand CopyCommand { get; }

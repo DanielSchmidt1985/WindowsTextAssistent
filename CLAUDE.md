@@ -106,7 +106,7 @@ GitHub releases/latest, asset `ClaudeHotkey.exe` verified by size + `digest`, sw
   `DisplayMemberPath`; `Choice` overrides `ToString()` for that.
 - **Embedded resources named `*.en.json`** become satellite assemblies (culture "en"); hence `actions.default-en.json`.
 - **Files with a BOM** (`App.xaml.cs`): a sed rule anchored on the first line (`^using …`) does not match.
-- **Process.MainWindowHandle** is 0 for the popup (no taskbar entry); find windows via `EnumWindows` by PID.
+- **Process.MainWindowHandle** is unreliable for the popup (borderless, topmost); find windows via `EnumWindows` by PID.
 
 ## Conventions
 

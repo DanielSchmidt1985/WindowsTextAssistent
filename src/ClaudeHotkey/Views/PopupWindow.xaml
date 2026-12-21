@@ -7,7 +7,7 @@
         Title="ClaudeHotkey"
         Width="464" SizeToContent="Height" ResizeMode="NoResize"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ShowInTaskbar="False" Topmost="True" ShowActivated="True"
+        ShowInTaskbar="True" Topmost="True" ShowActivated="True"
         FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontSize}"
         Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True">
     <!-- 12 px transparent margin leaves room for the shadow; UiScale scales everything inside -->
@@ -113,6 +113,37 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </DockPanel>
+
+            <!-- Rendered view or Markdown text of the result (only for results from formatted text) -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0"
+                        Visibility="{Binding CanToggleView, Converter={StaticResource BoolToVisibility}}">
+                <Button Content="&#xE7B3;" ToolTip="{x:Static l:Ui.ViewRendered}" Command="{Binding ShowRenderedCommand}" IsTabStop="False"
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Width="30" Height="22" Padding="0" Margin="0,0,2,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ChipButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowSource}" Value="False">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="&#xE943;" ToolTip="{x:Static l:Ui.ViewSource}" Command="{Binding ShowSourceCommand}" IsTabStop="False"
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Width="30" Height="22" Padding="0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ChipButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowSource}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
 
             <!-- Result -->
             <TextBox x:Name="ResultBox" Style="{StaticResource ReadOnlyText}" Text="{Binding ResultText, Mode=OneWay}" Margin="0,4,0,0"
