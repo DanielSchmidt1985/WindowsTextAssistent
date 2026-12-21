@@ -42,6 +42,7 @@ public sealed class PopupViewModel : ObservableObject
     private readonly AppSettings _settings;
     private readonly RunClaudeStreaming _run;
     private readonly Action<string> _copy;
+    private readonly bool _markdown;
     private CancellationTokenSource? _running;
     private PopupState _state;
     private ActionItem? _current;
@@ -58,9 +59,10 @@ public sealed class PopupViewModel : ObservableObject
 
     /// <param name="sourceText">The captured text; null when capturing failed.</param>
     /// <param name="captureMessage">Why capturing failed, shown instead of the actions.</param>
-    public PopupViewModel(string? sourceText, string? captureMessage, ActionConfig config, RunClaudeStreaming run, Action<string> copy)
+    public PopupViewModel(string? sourceText, string? captureMessage, ActionConfig config, RunClaudeStreaming run, Action<string> copy, bool markdown = false)
     {
         _sourceText = sourceText;
+        _markdown = markdown;
         _settings = config.Settings;
         _run = run;
         _copy = copy;
@@ -399,7 +401,8 @@ public sealed class PopupViewModel : ObservableObject
             _settings.SystemPrompt,
             TimeSpan.FromSeconds(_settings.TimeoutSeconds),
             definition.Feedback,
-            refinement);
+            refinement,
+            _markdown);
 
         ClaudeResult result;
         var started = System.Diagnostics.Stopwatch.StartNew();

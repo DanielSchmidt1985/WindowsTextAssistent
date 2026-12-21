@@ -46,13 +46,17 @@ public sealed class TextReplacer(IClipboard clipboard, IKeyboardInput keyboard, 
     /// How long the target app gets to read the clipboard after Ctrl+V before the old content is
     /// put back. Too short and slow apps (Word, Teams) paste the old content.
     /// </param>
-    public async Task<ReplaceResult> ReplaceAsync(IntPtr source, string text, TimeSpan pasteDelay)
+    /// <param name="markdown">The text is Markdown: it is pasted as HTML (formatted) with a plain-text fallback.</param>
+    public async Task<ReplaceResult> ReplaceAsync(IntPtr source, string text, TimeSpan pasteDelay, bool markdown = false)
     {
         if (!windows.Exists(source))
             return new ReplaceResult(false, WindowGoneMessage);
 
         var backup = clipboard.Backup();
-        clipboard.SetText(text);
+        if (markdown)
+            clipboard.SetRichText(RichText.ToPlainText(text), RichText.ToHtmlFragment(text));
+        else
+            clipboard.SetText(text);
         var ourSequence = clipboard.SequenceNumber;
 
         windows.Activate(source);

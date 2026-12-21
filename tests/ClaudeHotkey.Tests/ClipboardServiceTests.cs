@@ -251,9 +251,22 @@ public class TextCaptureTests
             SequenceNumber++;
         }
 
+        public string? Html { get; set; }
+        public string? RichPlainText { get; private set; }
+        public string? RichHtml { get; private set; }
+
         public string? GetText() => Text;
 
+        public string? GetHtml() => Html;
+
         public void SetText(string text) => SimulateCopy(text);
+
+        public void SetRichText(string plainText, string htmlFragment)
+        {
+            RichPlainText = plainText;
+            RichHtml = htmlFragment;
+            SimulateCopy(plainText);
+        }
 
         public ClipboardSnapshot Backup() =>
             new(Text is null ? [] : [new KeyValuePair<string, object>(DataFormats.UnicodeText, Text)]);

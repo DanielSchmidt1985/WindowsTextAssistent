@@ -122,6 +122,12 @@ Das Popup öffnet sich an der Maus.
 - **Kopieren** legt das Ergebnis in die Zwischenablage und schließt das Popup. Das gelingt in jedem Fall: Ist die
   Zwischenablage belegt, wird zwei Sekunden lang weiter versucht, zuletzt ohne das Übergeben an die Zwischenablage
   beim Beenden (`SetTextReliably`).
+- **Formatierung bleibt erhalten:** Enthält die Zwischenablage beim Erfassen HTML mit Struktur (Listen, Überschriften,
+  Fett, Kursiv, Tabellen, Zitate), wird es mit ReverseMarkdown in Markdown umgewandelt (`Clipboard/RichText`) und so
+  an Claude gegeben; der Systemprompt verlangt dann Markdown zurück. Kopieren und Ersetzen schreiben das Ergebnis mit
+  Markdig als HTML („HTML Format“) plus Klartext-Fassung (Listenzeichen bleiben, `**`/`#` entfallen) in die
+  Zwischenablage, sodass Word, Outlook und Teams formatiert einfügen. Text ohne solche Struktur läuft unverändert
+  als Klartext. Im Popup erscheint das Ergebnis dabei als Markdown-Text.
 - **Abstürze:** Unbehandelte Fehler beenden die App nicht mehr (`DispatcherUnhandledException`, Eintrag `unhandled`
   mit Fehlertyp und HResult in `log.txt`). Schlägt **Ersetzen** an der Zwischenablage fehl, bleibt das Popup mit einer
   Meldung offen.

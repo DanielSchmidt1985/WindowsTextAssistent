@@ -5,7 +5,8 @@ namespace ClaudeHotkey.Core.Clipboard;
 
 /// <param name="Text">The selected text, or null when none could be captured.</param>
 /// <param name="Message">Message for the user (UI language) when <paramref name="Text"/> is null.</param>
-public sealed record CaptureResult(string? Text, string? Message)
+/// <param name="IsRich">The text is Markdown made from formatted source text (lists, headings, bold …); the result is put back as HTML.</param>
+public sealed record CaptureResult(string? Text, string? Message, bool IsRich = false)
 {
     public bool Success => Text is not null;
 }
@@ -15,7 +16,9 @@ public interface IClipboard
 {
     uint SequenceNumber { get; }
     string? GetText();
+    string? GetHtml();
     void SetText(string text);
+    void SetRichText(string plainText, string htmlFragment);
     ClipboardSnapshot Backup();
     void Restore(ClipboardSnapshot snapshot);
     Task<bool> WaitForChangeAsync(uint sequence, TimeSpan timeout);
@@ -25,7 +28,9 @@ public sealed class SystemClipboard(ClipboardService service) : IClipboard
 {
     public uint SequenceNumber => ClipboardService.SequenceNumber;
     public string? GetText() => service.GetText();
+    public string? GetHtml() => service.GetHtml();
     public void SetText(string text) => service.SetText(text);
+    public void SetRichText(string plainText, string htmlFragment) => service.SetRichText(plainText, htmlFragment);
     public ClipboardSnapshot Backup() => service.Backup();
     public void Restore(ClipboardSnapshot snapshot) => service.Restore(snapshot);
     public Task<bool> WaitForChangeAsync(uint sequence, TimeSpan timeout) => ClipboardService.WaitForChangeAsync(sequence, timeout);
@@ -58,7 +63,7 @@ public sealed class TextCapture(IClipboard clipboard, IKeyboardInput keyboard)
         if (clipboard.SequenceNumber == sequenceAtFirstPress)
             return await BySendingCopyAsync(hotkeyVirtualKey);
         // Even without a change at the second press the first one has already put the text there.
-        return FromText(clipboard.GetText());
+        return FromClipboard();
     }
 
     /// <summary>
@@ -80,7 +85,7 @@ public sealed class TextCapture(IClipboard clipboard, IKeyboardInput keyboard)
 
         try
         {
-            return FromText(clipboard.GetText());
+            return FromClipboard();
         }
         finally
         {
@@ -88,6 +93,24 @@ public sealed class TextCapture(IClipboard clipboard, IKeyboardInput keyboard)
         }
     }
 
-    private static CaptureResult FromText(string? text) =>
-        string.IsNullOrEmpty(text) ? new CaptureResult(null, NoTextMessage) : new CaptureResult(text, null);
+    /// <summary>
+    /// Formatted text (HTML with lists, headings, emphasis …) becomes Markdown so that Claude can keep
+    /// the structure; everything else stays plain text, exactly as before.
+    /// </summary>
+    private CaptureResult FromClipboard()
+    {
+        var text = clipboard.GetText();
+        if (string.IsNullOrEmpty(text))
+            return new CaptureResult(null, NoTextMessage);
+        string? markdown = null;
+        try
+        {
+            markdown = RichText.ToMarkdown(clipboard.GetHtml());
+        }
+        catch (Exception)
+        {
+            // HTML that cannot be converted is no reason to lose the plain text.
+        }
+        return markdown is null ? new CaptureResult(text, null) : new CaptureResult(markdown, null, IsRich: true);
+    }
 }

@@ -379,7 +379,8 @@ public partial class App : Application
             capture.Message,
             config,
             (request, onPartialText, token) => cli.RunAsync(request, onPartialText, token),
-            text => _clipboard.SetTextReliably(text));
+            text => { if (capture.IsRich) _clipboard.SetTextReliably(RichText.ToPlainText(text), RichText.ToHtmlFragment(text)); else _clipboard.SetTextReliably(text); },
+            capture.IsRich);
         viewModel.RunCompleted += (_, run) => _log.Write(run.FollowUp ? "claude-followup" : "claude", run.ActionId, run.Duration, run.Error.ToString());
 
         var popup = CreatePopup(viewModel, anchor);
@@ -393,7 +394,7 @@ public partial class App : Application
             ReplaceResult result;
             try
             {
-                result = await replacer.ReplaceAsync(source, text, TimeSpan.FromMilliseconds(config.Settings.PasteDelayMs));
+                result = await replacer.ReplaceAsync(source, text, TimeSpan.FromMilliseconds(config.Settings.PasteDelayMs), capture.IsRich);
             }
             catch (Exception ex)
             {

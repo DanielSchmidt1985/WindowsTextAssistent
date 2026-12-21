@@ -36,11 +36,35 @@ public sealed class ClipboardService
         return data.GetData(DataFormats.UnicodeText, autoConvert: true) as string;
     });
 
+    /// <summary>HTML fragment of the clipboard ("HTML Format"), or null.</summary>
+    public string? GetHtml() => Retry(() =>
+    {
+        var data = WpfClipboard.GetDataObject();
+        if (data is null || !data.GetDataPresent(DataFormats.Html, autoConvert: false))
+            return null;
+        return RichText.ExtractFragment(data.GetData(DataFormats.Html, autoConvert: false) as string);
+    });
+
     public void SetText(string text) => Retry(() =>
     {
-        WpfClipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, text), copy: true);
+        WpfClipboard.SetDataObject(CreateData(text, null), copy: true);
         return true;
     });
+
+    /// <summary>Plain text plus HTML, so Word, Outlook and Teams paste the formatting and Notepad the text.</summary>
+    public void SetRichText(string plainText, string htmlFragment) => Retry(() =>
+    {
+        WpfClipboard.SetDataObject(CreateData(plainText, htmlFragment), copy: true);
+        return true;
+    });
+
+    private static DataObject CreateData(string text, string? htmlFragment)
+    {
+        var data = new DataObject(DataFormats.UnicodeText, text);
+        if (htmlFragment is not null)
+            data.SetData(DataFormats.Html, RichText.ToClipboardHtml(htmlFragment));
+        return data;
+    }
 
     /// <summary>
     /// For "Kopieren": must work in every case. Tries <see cref="SetText"/> first, then for about
@@ -48,16 +72,20 @@ public sealed class ClipboardService
     /// (the flush is the call that fails while the clipboard history service holds the clipboard).
     /// Only throws if all of that fails.
     /// </summary>
-    public void SetTextReliably(string text)
+    public void SetTextReliably(string text, string? htmlFragment = null)
     {
-        try { SetText(text); return; }
+        try
+        {
+            if (htmlFragment is null) SetText(text); else SetRichText(text, htmlFragment);
+            return;
+        }
         catch (Exception ex) when (ex is COMException or ExternalException) { }
 
         for (var attempt = 1; attempt <= 40; attempt++)
         {
             try
             {
-                WpfClipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, text), copy: true);
+                WpfClipboard.SetDataObject(CreateData(text, htmlFragment), copy: true);
                 return;
             }
             catch (Exception ex) when (ex is COMException or ExternalException)
@@ -65,7 +93,7 @@ public sealed class ClipboardService
                 Thread.CurrentThread.Join(TimeSpan.FromMilliseconds(50));
             }
         }
-        WpfClipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, text), copy: false);
+        WpfClipboard.SetDataObject(CreateData(text, htmlFragment), copy: false);
     }
 
     /// <summary>
