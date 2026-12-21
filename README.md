@@ -119,7 +119,12 @@ Das Popup öffnet sich an der Maus.
 - Während Claude arbeitet, läuft ein Balken, und die Antwort erscheint schon beim Schreiben (Streaming, nur zur
   Anzeige; „Ersetzen“ und „Kopieren“ gibt es erst mit dem fertigen Ergebnis). **Esc** bricht ab (der CLI-Prozess
   wird beendet) und schließt.
-- **Kopieren** legt das Ergebnis in die Zwischenablage und schließt das Popup.
+- **Kopieren** legt das Ergebnis in die Zwischenablage und schließt das Popup. Das gelingt in jedem Fall: Ist die
+  Zwischenablage belegt, wird zwei Sekunden lang weiter versucht, zuletzt ohne das Übergeben an die Zwischenablage
+  beim Beenden (`SetTextReliably`).
+- **Abstürze:** Unbehandelte Fehler beenden die App nicht mehr (`DispatcherUnhandledException`, Eintrag `unhandled`
+  mit Fehlertyp und HResult in `log.txt`). Schlägt **Ersetzen** an der Zwischenablage fehl, bleibt das Popup mit einer
+  Meldung offen.
 - **Ersetzen** (oder **Enter**) setzt das Ergebnis anstelle der Markierung ins Quellfenster ein. Nur bei Aktionen mit
   `"replace": true`. Danach steht die Zwischenablage wieder so wie vor dem Ersetzen.
 - **Größe und Schrift:** Am rechten Rand des Popups ziehen ändert die Breite; sie wird gemerkt. Die Höhe wächst mit

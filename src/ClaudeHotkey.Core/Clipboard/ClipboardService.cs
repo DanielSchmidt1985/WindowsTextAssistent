@@ -43,6 +43,32 @@ public sealed class ClipboardService
     });
 
     /// <summary>
+    /// For "Kopieren": must work in every case. Tries <see cref="SetText"/> first, then for about
+    /// two seconds with a longer wait, then without flushing the data to the clipboard on exit
+    /// (the flush is the call that fails while the clipboard history service holds the clipboard).
+    /// Only throws if all of that fails.
+    /// </summary>
+    public void SetTextReliably(string text)
+    {
+        try { SetText(text); return; }
+        catch (Exception ex) when (ex is COMException or ExternalException) { }
+
+        for (var attempt = 1; attempt <= 40; attempt++)
+        {
+            try
+            {
+                WpfClipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, text), copy: true);
+                return;
+            }
+            catch (Exception ex) when (ex is COMException or ExternalException)
+            {
+                Thread.CurrentThread.Join(TimeSpan.FromMilliseconds(50));
+            }
+        }
+        WpfClipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, text), copy: false);
+    }
+
+    /// <summary>
     /// Saves every format that can be read. Formats that cannot be read at all (e.g. some
     /// metafiles or delayed rendering by a closed app) are skipped; text, RTF, HTML, images and
     /// files survive.

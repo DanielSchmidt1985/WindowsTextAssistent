@@ -48,6 +48,14 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // A tray tool must not die because one clipboard access failed: log type and HResult only
+        // (never the message, it may contain text) and keep running.
+        DispatcherUnhandledException += (_, args) =>
+        {
+            _log.Write("unhandled", code: $"{args.Exception.GetType().Name}/0x{args.Exception.HResult:X8}");
+            args.Handled = true;
+        };
+
         if (e.Args is ["--demo", var demoState, ..])
         {
             ShutdownMode = ShutdownMode.OnMainWindowClose;
@@ -371,7 +379,7 @@ public partial class App : Application
             capture.Message,
             config,
             (request, onPartialText, token) => cli.RunAsync(request, onPartialText, token),
-            text => _clipboard.SetText(text));
+            text => _clipboard.SetTextReliably(text));
         viewModel.RunCompleted += (_, run) => _log.Write(run.FollowUp ? "claude-followup" : "claude", run.ActionId, run.Duration, run.Error.ToString());
 
         var popup = CreatePopup(viewModel, anchor);
@@ -382,7 +390,18 @@ public partial class App : Application
             // Out of the way first, so the source window can take the focus back.
             popup.Hide();
             var replacer = new TextReplacer(new SystemClipboard(_clipboard), new KeyboardInput(), new SystemWindowActivator());
-            var result = await replacer.ReplaceAsync(source, text, TimeSpan.FromMilliseconds(config.Settings.PasteDelayMs));
+            ReplaceResult result;
+            try
+            {
+                result = await replacer.ReplaceAsync(source, text, TimeSpan.FromMilliseconds(config.Settings.PasteDelayMs));
+            }
+            catch (Exception ex)
+            {
+                // async void: an exception here would end the whole process.
+                _log.Write("replace", viewModel.CurrentAction?.Definition.Id, code: $"{ex.GetType().Name}/0x{ex.HResult:X8}");
+                result = new ReplaceResult(false, Lang.T("Die Zwischenablage ist gerade belegt. Bitte erneut versuchen oder das Ergebnis kopieren.",
+                    "The clipboard is busy right now. Please try again or copy the result."));
+            }
             _log.Write("replace", viewModel.CurrentAction?.Definition.Id, code: result.Success ? "Ok" : ReplaceCode(result.Message));
             if (closed)
                 return; // replaced by a newer popup meanwhile
