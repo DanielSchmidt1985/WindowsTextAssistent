@@ -150,6 +150,8 @@ public sealed class PopupViewModel : ObservableObject
             OnPropertyChanged(nameof(IsRunning));
             OnPropertyChanged(nameof(IsAskingInput));
             OnPropertyChanged(nameof(HasResult));
+            OnPropertyChanged(nameof(ShowRenderedResult));
+            OnPropertyChanged(nameof(ShowPlainResult));
             OnPropertyChanged(nameof(HasFeedback));
             OnPropertyChanged(nameof(HasError));
             OnPropertyChanged(nameof(CanReplace));
@@ -165,6 +167,11 @@ public sealed class PopupViewModel : ObservableObject
     public bool IsRunning => State == PopupState.Running;
     public bool IsAskingInput => State == PopupState.AskingInput;
     public bool HasResult => State == PopupState.Result;
+
+    /// <summary>The result is Markdown (the source was formatted text): shown rendered, not as plain text.</summary>
+    public bool ShowRenderedResult => HasResult && _markdown;
+
+    public bool ShowPlainResult => HasResult && !_markdown;
     public bool HasError => State == PopupState.Error;
     public bool CanRunActions => HasSource && !IsRunning;
 

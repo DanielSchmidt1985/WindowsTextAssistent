@@ -59,6 +59,7 @@ public partial class PopupWindow : Window
     {
         var available = SystemParameters.WorkArea.Height / _scale();
         ResultBox.MaxHeight = Math.Max(120, available * 0.45);
+        ResultView.MaxHeight = ResultBox.MaxHeight;
         StreamBox.MaxHeight = ResultBox.MaxHeight;
         FeedbackBox.MaxHeight = Math.Max(80, available * 0.3);
     }

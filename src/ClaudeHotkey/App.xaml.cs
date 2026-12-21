@@ -514,6 +514,11 @@ public partial class App : Application
                     : Lang.T("Guten Tag zusammen,\n\nanbei erhalten Sie die Unterlagen für das morgige Meeting. Bitte sehen Sie sie vorab kurz durch und geben Sie mir Bescheid, falls etwas fehlt.",
                              "Dear all,\n\nplease find attached the documents for tomorrow's meeting. Kindly review them beforehand and let me know if anything is missing."),
                 null, null)),
+            // Formatted source text: the result is Markdown and shown rendered.
+            "richresult" => (_, _, _) => Task.FromResult(new ClaudeResult(ClaudeErrorKind.None,
+                Lang.T("## Besprechung morgen\n\nHallo zusammen,\n\nbitte **vorher durchsehen**:\n\n1. Agenda\n2. Protokoll vom *letzten* Mal\n   - Punkt A\n   - Punkt B\n\n| Thema | Wer |\n|---|---|\n| Budget | Anna |\n| Termine | Ben |\n\n> Bitte meldet euch bei Fragen.\n\nMehr unter [der Seite](https://example.com) oder `code`.",
+                       "## Meeting tomorrow\n\nHi all,\n\nplease **review beforehand**:\n\n1. Agenda\n2. Minutes from the *last* time\n   - Item A\n   - Item B\n\n| Topic | Who |\n|---|---|\n| Budget | Anna |\n| Dates | Ben |\n\n> Please get in touch with questions.\n\nMore at [the page](https://example.com) or `code`."),
+                null, null)),
             "error" => (_, _, _) => Task.FromResult(new ClaudeResult(ClaudeErrorKind.NotLoggedIn, null,
                 ClaudeCli.MessageFor(ClaudeErrorKind.NotLoggedIn),
                 "Exit-Code: 1\n\nstdout:\n{\"is_error\":true,\"result\":\"Failed to authenticate: OAuth session expired\"}")),
@@ -526,7 +531,7 @@ public partial class App : Application
 
         var viewModel = state == "nocapture"
             ? new PopupViewModel(null, TextCapture.NoTextMessage, config, run, _ => { })
-            : new PopupViewModel(sample, null, config, run, _ => { });
+            : new PopupViewModel(sample, null, config, run, _ => { }, markdown: state == "richresult");
         var area = SystemParameters.WorkArea;
         var popup = CreatePopup(viewModel, ((int)(area.Width / 2 - 240), (int)(area.Height / 2 - 200)));
         MainWindow = popup;
@@ -537,7 +542,7 @@ public partial class App : Application
             switch (state)
             {
                 case "input": viewModel.TryRunShortcut("8"); break;
-                case "running" or "result" or "error": viewModel.TryRunShortcut("2"); break;
+                case "running" or "result" or "richresult" or "error": viewModel.TryRunShortcut("2"); break;
                 case "feedback": viewModel.TryRunShortcut("3"); break;
                 case "followup":
                     viewModel.TryRunShortcut("2");

@@ -127,7 +127,9 @@ Das Popup öffnet sich an der Maus.
   an Claude gegeben; der Systemprompt verlangt dann Markdown zurück. Kopieren und Ersetzen schreiben das Ergebnis mit
   Markdig als HTML („HTML Format“) plus Klartext-Fassung (Listenzeichen bleiben, `**`/`#` entfallen) in die
   Zwischenablage, sodass Word, Outlook und Teams formatiert einfügen. Text ohne solche Struktur läuft unverändert
-  als Klartext. Im Popup erscheint das Ergebnis dabei als Markdown-Text.
+  als Klartext. Im Popup erscheint das Ergebnis dabei gerendert (`Views/MarkdownView`: Markdig-Syntaxbaum → WPF-`FlowDocument`
+  mit Überschriften, Listen, Fett/Kursiv, Tabellen, Zitaten, Code und Links; Farben aus dem Theme, markierbar,
+  Links nur http/https/mailto). Kopieren und Ersetzen nehmen weiter den Markdown-Text. Demo: `--demo richresult`.
 - **Abstürze:** Unbehandelte Fehler beenden die App nicht mehr (`DispatcherUnhandledException`, Eintrag `unhandled`
   mit Fehlertyp und HResult in `log.txt`). Schlägt **Ersetzen** an der Zwischenablage fehl, bleibt das Popup mit einer
   Meldung offen.

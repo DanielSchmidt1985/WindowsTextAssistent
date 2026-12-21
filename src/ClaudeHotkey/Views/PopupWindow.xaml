@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:ClaudeHotkey.ViewModels"
         xmlns:l="clr-namespace:ClaudeHotkey.Localization"
+        xmlns:v="clr-namespace:ClaudeHotkey.Views"
         Title="ClaudeHotkey"
         Width="464" SizeToContent="Height" ResizeMode="NoResize"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
@@ -115,7 +116,12 @@
 
             <!-- Result -->
             <TextBox x:Name="ResultBox" Style="{StaticResource ReadOnlyText}" Text="{Binding ResultText, Mode=OneWay}" Margin="0,4,0,0"
-                     MaxHeight="320" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}" />
+                     MaxHeight="320" Visibility="{Binding ShowPlainResult, Converter={StaticResource BoolToVisibility}}" />
+            <!-- Same result, rendered, when the source text was formatted (Markdown) -->
+            <v:MarkdownView x:Name="ResultView" Markdown="{Binding ResultText, Mode=OneWay}" Margin="0,4,0,0" MaxHeight="320"
+                            Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontSize}"
+                            Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            Visibility="{Binding ShowRenderedResult, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- Feedback: for reading only, "Ersetzen" and "Kopieren" take the result above -->
             <Border Margin="0,10,0,0" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2,0,0,0" Padding="10,0,0,0"
